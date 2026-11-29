@@ -1,6 +1,7 @@
 // pages/learn/learn.js
-const { learn, qa } = require('../../services/index');
+const { learn, qa, announce } = require('../../services/index');
 const { isTeacher, isVerified } = require('../../utils/auth');
+const { fromNow } = require('../../utils/util');
 
 const DIRECTIONS = [
   { key: 'frontend', name: '前端开发' },
@@ -32,6 +33,8 @@ Page({
     tasks: [],
     // 记录
     logs: [],
+    // 班级公告（老师发布）
+    classNotices: [],
 
     // 弹层：提交 / 批阅 / 查看提交
     showSubmit: false,
@@ -55,6 +58,7 @@ Page({
     if (tabBar) tabBar.setData({ active: 1 });
     this.setData({ isVerified: isVerified(), isTeacher: isTeacher() });
     this.loadData();
+    this.loadClassNotices();
     this.loadAlgoStat();
     this.loadQaStat();
   },
@@ -130,6 +134,27 @@ Page({
     }
   },
 
+  /** 班级公告：老师发布的公告（前端按 publisherRole 过滤） */
+  async loadClassNotices() {
+    if (!isVerified()) {
+      this.setData({ classNotices: [] });
+      return;
+    }
+    try {
+      const res = await announce.list({ page: 1, size: 50 });
+      const list = (res.list || [])
+        .filter((a) => a.publisherRole === 'teacher')
+        .map((a) => Object.assign({}, a, { timeText: fromNow(a.createdAt) }));
+      this.setData({ classNotices: list });
+    } catch (e) {
+      this.setData({ classNotices: [] });
+    }
+  },
+
+  openClassNotice(e) {
+    wx.navigateTo({ url: '/pkgWork/announce/detail?id=' + e.currentTarget.dataset.id });
+  },
+
   switchTab(e) {
     this.setData({ tab: e.currentTarget.dataset.tab });
   },
@@ -141,6 +166,11 @@ Page({
   // ============ 教师：布置任务（独立页面） ============
   goPublishTask() {
     wx.navigateTo({ url: '/pkgWork/task/publish' });
+  },
+
+  // ============ 教师：发布班级公告（独立页面） ============
+  goPublishAnnounce() {
+    wx.navigateTo({ url: '/pkgWork/announce/publish' });
   },
 
   // ============ 教师：查看提交并批阅 ============

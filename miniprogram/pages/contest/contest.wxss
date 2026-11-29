@@ -38,10 +38,17 @@
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
 }
-.card__head { display: flex; flex-direction: row; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
-.card__name { flex: 1; margin-right: var(--space-sm); font-size: var(--font-body); font-weight: 560; color: var(--text-primary); line-height: 1.5; }
-.card__tags { display: flex; flex-direction: row; flex-wrap: wrap; margin-top: var(--space-sm); }
-.card__tags .tag { margin-right: var(--space-sm); }
+.card__head { display: flex; flex-direction: row; align-items: flex-start; justify-content: space-between; }
+.card__name { flex: 1; min-width: 0; margin-right: var(--space-sm); font-size: 30rpx; font-weight: 500; color: var(--text-primary); line-height: 1.45; }
+.card__head-right { display: flex; align-items: center; gap: var(--space-xs); flex-shrink: 0; }
+.card__meta-line { display: flex; flex-direction: row; align-items: center; flex-wrap: wrap; margin-top: var(--space-sm); }
+.card__meta-text { font-size: var(--font-caption); color: var(--text-tertiary); }
+.card__meta-sep { margin: 0 10rpx; color: var(--border-light); font-size: var(--font-caption); }
+.card__focus { margin-left: var(--space-sm); padding: 2rpx 12rpx; border-radius: 8rpx; background: var(--color-success-light); color: var(--color-success); font-size: var(--font-micro); }
+/* 局部覆盖：赛事库级别标改小方角 */
+.card .level { border-radius: 8rpx; padding: 4rpx 14rpx; font-size: var(--font-micro); }
+/* 局部覆盖：星标缩小、与级别标并排 */
+.card .fav { width: 56rpx; height: 56rpx; line-height: 56rpx; margin-right: 0; font-size: 32rpx; }
 
 .card__time { display: flex;
   flex-direction: row;
@@ -138,5 +145,17 @@
 @keyframes fav-spark-4 { 0% { opacity: 1; transform: translate(0, 0) scale(1); } 100% { opacity: 0; transform: translate(-50rpx, 8rpx) scale(0.35); } }
 @keyframes fav-spark-5 { 0% { opacity: 1; transform: translate(0, 0) scale(1); } 100% { opacity: 0; transform: translate(50rpx, 6rpx) scale(0.35); } }
 @keyframes fav-spark-6 { 0% { opacity: 1; transform: translate(0, 0) scale(1); } 100% { opacity: 0; transform: translate(0, 46rpx) scale(0.3); } }
+
+/* ===== 赛事库改版：顶部收紧 + 卡片轻量化（局部覆盖全局 hero/level） ===== */
+.hero__title { font-size: 48rpx; font-weight: 600; }
+.hero__manage { min-height: 64rpx; padding: 0 20rpx; border: 1rpx solid rgba(59,91,255,.35); border-radius: var(--radius-pill); font-size: var(--font-micro); }
+.hero__search { margin-top: var(--space-sm); height: 80rpx; }
+/* 去掉筛选区上下/中间的分界线：减弱 chip 投影 + 加大容器留白，
+   避免 scroll-view 的 overflow:hidden 把 chip 阴影在边界裁成一条直线 */
+.chips { padding-top: var(--space-md); padding-bottom: var(--space-md); border-top: none; border-bottom: none; background: transparent; }
+.chips .chip { box-shadow: inset 0 2rpx 0 rgba(255,255,255,0.95), 0 4rpx 10rpx rgba(38,52,110,0.06); }
+.card { padding: var(--space-md); }
+/* 状态条：圆点颜色 + 报名标签方角化 */
+.card__time-badge { border-radius: 8rpx; }
 
 

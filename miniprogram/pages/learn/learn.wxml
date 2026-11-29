@@ -38,6 +38,7 @@
 
     <view class="seg">
       <view class="seg__item {{tab === 'task' ? 'seg__item--on' : ''}} pressable" data-tab="task" bindtap="switchTab" hover-class="pressing">学习任务</view>
+      <view class="seg__item {{tab === 'notice' ? 'seg__item--on' : ''}} pressable" data-tab="notice" bindtap="switchTab" hover-class="pressing">班级公告</view>
       <view class="seg__item {{tab === 'log' ? 'seg__item--on' : ''}} pressable" data-tab="log" bindtap="switchTab" hover-class="pressing">学习记录</view>
     </view>
 
@@ -76,6 +77,34 @@
           <view wx:if="{{item.mySubmission && item.mySubmission.teacherComment}}" class="comment">
             <text class="comment__by">{{item.mySubmission.reviewBy}}批注：</text>
             <text>{{item.mySubmission.teacherComment}}</text>
+          </view>
+        </view>
+      </view>
+    </block>
+
+    <!-- ===== 班级公告 ===== -->
+    <block wx:if="{{tab === 'notice'}}">
+      <view wx:if="{{isTeacher}}" class="actions">
+        <view class="btn btn-primary pressable" hover-class="pressing" bindtap="goPublishAnnounce">+ 发布公告</view>
+      </view>
+      <view wx:if="{{classNotices.length === 0}}" class="state state--empty">
+        <view class="state__emoji">📢</view>
+        <view>暂无班级公告</view>
+      </view>
+      <view wx:else class="list">
+        <view wx:for="{{classNotices}}" wx:key="_id" class="card pressable"
+          hover-class="pressing" data-id="{{item._id}}" bindtap="openClassNotice">
+          <view class="card__head">
+            <view class="card__title">
+              <text class="tag {{item.type === 'contest' ? 'tag-warning' : 'tag-primary'}}">
+                {{item.type === 'contest' ? '赛事' : '通知'}}
+              </text>
+              {{item.title}}
+            </view>
+          </view>
+          <view class="card__desc text-2lines">{{item.content}}</view>
+          <view class="card__meta">
+            <text>{{item.publisherName || '老师'}} · {{item.timeText}}</text>
           </view>
         </view>
       </view>

@@ -28,6 +28,7 @@
 }
 .card__head { display: flex; flex-direction: row; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
 .card__title { flex: 1; font-size: var(--font-body); font-weight: 560; color: var(--text-primary); line-height: 1.5; }
+.card__title .tag { margin-right: 10rpx; }
 .card__date { margin-left: var(--space-sm); font-size: var(--font-micro); color: var(--text-tertiary); }
 .card__author { margin-top: 6rpx; font-size: var(--font-caption); color: var(--color-primary); }
 .card__desc {

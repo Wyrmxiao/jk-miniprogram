@@ -14,7 +14,7 @@
         <view wx:if="{{isTeacher}}" class="hero__manage pressable" hover-class="pressing" bindtap="goManage">赛事维护</view>
       </view>
     </view>
-    <view class="hero__sub">{{total}} 项赛事 · 最近可参与优先</view>
+    <view class="hero__sub">{{total}} 项赛事 · 按报名时间排序</view>
     <input
       class="hero__search"
       placeholder="搜索竞赛名称"
@@ -27,7 +27,7 @@
   </view>
 
   <!-- 筛选：级别 -->
-  <scroll-view class="chips" scroll-x enhanced show-scrollbar="{{false}}">
+  <scroll-view class="chips" scroll-x show-scrollbar="{{false}}">
     <view
       wx:for="{{levels}}"
       wx:key="key"
@@ -39,7 +39,7 @@
   </scroll-view>
 
   <!-- 筛选：学科分类 + 院内重点 -->
-  <scroll-view class="chips" scroll-x enhanced show-scrollbar="{{false}}">
+  <scroll-view class="chips" scroll-x show-scrollbar="{{false}}">
     <view
       wx:for="{{categories}}"
       wx:key="key"
@@ -63,21 +63,24 @@
     <view wx:for="{{displayList}}" wx:key="_id" class="card pressable" hover-class="pressing" data-id="{{item._id}}" bindtap="goDetail">
       <view class="card__head">
         <view class="card__name">{{item.name}}</view>
-        <view class="fav pressable {{item.followed ? 'fav--on' : ''}} {{burstId === item._id ? 'fav--burst' : ''}}" hover-class="pressing" catchtap="toggleFollow" data-id="{{item._id}}">
-          <text class="fav__star">{{item.followed ? '★' : '☆'}}</text>
-          <view class="fav__spark fav__spark--1"></view>
-          <view class="fav__spark fav__spark--2"></view>
-          <view class="fav__spark fav__spark--3"></view>
-          <view class="fav__spark fav__spark--4"></view>
-          <view class="fav__spark fav__spark--5"></view>
-          <view class="fav__spark fav__spark--6"></view>
+        <view class="card__head-right">
+          <view class="level level--{{item.level}}">{{item.level}}类</view>
+          <view class="fav pressable {{item.followed ? 'fav--on' : ''}} {{burstId === item._id ? 'fav--burst' : ''}}" hover-class="pressing" catchtap="toggleFollow" data-id="{{item._id}}">
+            <text class="fav__star">{{item.followed ? '★' : '☆'}}</text>
+            <view class="fav__spark fav__spark--1"></view>
+            <view class="fav__spark fav__spark--2"></view>
+            <view class="fav__spark fav__spark--3"></view>
+            <view class="fav__spark fav__spark--4"></view>
+            <view class="fav__spark fav__spark--5"></view>
+            <view class="fav__spark fav__spark--6"></view>
+          </view>
         </view>
-        <view class="level level--{{item.level}}">{{item.level}}类</view>
       </view>
-      <view class="card__tags">
-        <text wx:if="{{item.categoryText}}" class="tag">{{item.categoryText}}</text>
-        <text wx:if="{{item.host}}" class="tag">{{item.host}}</text>
-        <text wx:if="{{item.isFocus}}" class="tag tag-success">★ 院内重点</text>
+      <view class="card__meta-line">
+        <text wx:if="{{item.categoryText}}" class="card__meta-text">{{item.categoryText}}</text>
+        <text wx:if="{{item.categoryText && item.host}}" class="card__meta-sep">·</text>
+        <text wx:if="{{item.host}}" class="card__meta-text">{{item.host}}</text>
+        <text wx:if="{{item.isFocus}}" class="card__focus">★ 院内重点</text>
       </view>
       <view class="card__time time--{{item.timeState}}">
         <view class="card__time-dot"></view>
