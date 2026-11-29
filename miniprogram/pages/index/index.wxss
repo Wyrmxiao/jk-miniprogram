@@ -6,11 +6,11 @@
 .guide__body { flex: 1; min-width: 0; }
 .guide__title { font-size: var(--font-body); font-weight: 500; }
 .guide__go { flex-shrink: 0; font-size: var(--font-caption); color: var(--color-primary); }
-.quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm); margin: 0 var(--space-lg); }
-.quick__item { display: flex; align-items: center; gap: var(--space-sm); min-height: 120rpx; padding: var(--space-md); border-radius: var(--radius-lg); background: var(--bg-card); }
-.quick__icon { width: 56rpx; flex-shrink: 0; text-align: center; font-size: 44rpx; color: var(--color-primary); font-weight: 400; }
-.quick__icon-image { width: 56rpx; height: 56rpx; flex-shrink: 0; }
-.quick__text { min-width: 0; font-size: var(--font-body); font-weight: 500; }
+.quick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-sm); margin: 0 var(--space-lg); }
+.quick__item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-xs); min-height: 170rpx; padding: var(--space-sm) var(--space-xs); border-radius: var(--radius-lg); background: var(--bg-card); }
+.quick__icon { width: 88rpx; height: 88rpx; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--color-primary-light); font-size: 44rpx; color: var(--color-primary); font-weight: 400; }
+.quick__icon-image { width: 88rpx; height: 88rpx; flex-shrink: 0; border-radius: 50%; }
+.quick__text { min-width: 0; font-size: var(--font-caption); font-weight: 500; white-space: nowrap; }
 .todo { display: flex; align-items: center; gap: var(--space-md); margin: var(--space-md) var(--space-lg) 0; padding: var(--space-md) var(--space-lg); background: var(--bg-card); border-radius: var(--radius-lg); }
 .todo__num { min-width: 56rpx; font-size: var(--font-title); font-weight: 560; color: var(--color-primary); }
 .todo__body { flex: 1; min-width: 0; }
@@ -20,3 +20,23 @@
 .group__more { display: inline-flex; align-items: center; min-height: 88rpx; font-size: var(--font-caption); color: var(--color-primary); }
 .anno__top { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-bottom: var(--space-xs); }
 .anno__title { font-size: var(--font-body); font-weight: 500; line-height: 1.5; }
+/* 公告类型徽章：通知(蓝)/赛事(金)，带图标+渐变 */
+.anno-badge { display: inline-flex; align-items: center; gap: 6rpx; padding: 6rpx 18rpx 6rpx 12rpx; border-radius: 999rpx; font-size: 24rpx; font-weight: 700; letter-spacing: 1rpx; box-shadow: 0 4rpx 12rpx rgba(0,0,0,0.06); }
+.anno-badge__icon { font-size: 26rpx; line-height: 1; }
+.anno-badge--notice { background: linear-gradient(135deg,#EAF0FF,#D7E2FF); color: #3B5BFF; border: 1rpx solid rgba(59,91,255,.18); }
+.anno-badge--contest { background: linear-gradient(135deg,#FFF3D9,#FFE3A8); color: #E8930C; border: 1rpx solid rgba(232,147,12,.18); }
+
+/* 推送海报轮播 */
+.banner-wrap { margin: var(--space-sm) var(--space-lg) 0; }
+.banner { height: 290rpx; border-radius: var(--radius-md); overflow: hidden; box-shadow: var(--shadow-soft); }
+.banner__img { width: 100%; height: 100%; display: block; }
+
+/* 推荐赛事：左图右文 */
+.reco-list { margin: 0 var(--space-lg); }
+.reco-item { display: flex; align-items: center; gap: var(--space-md); padding: var(--space-sm); margin-bottom: var(--space-sm); border-radius: var(--radius-lg); background: var(--bg-card); }
+.reco-item__img { width: 176rpx; height: 132rpx; flex-shrink: 0; border-radius: var(--radius-md); display: block; }
+.reco-item__body { flex: 1; min-width: 0; }
+.reco-item__name { font-size: var(--font-body); font-weight: 600; line-height: 1.4; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.reco-item__desc { margin-top: 4rpx; font-size: var(--font-caption); color: var(--text-secondary); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.reco-item__tag { display: inline-block; margin-top: 8rpx; padding: 2rpx 12rpx; border-radius: var(--radius-sm); background: var(--color-primary-light); color: var(--color-primary); font-size: var(--font-micro); }
+.reco-item__arrow { flex-shrink: 0; font-size: 40rpx; color: var(--text-tertiary); }

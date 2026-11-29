@@ -18,6 +18,15 @@
     </view>
   </view>
 
+  <!-- 推送海报轮播 -->
+  <view class="banner-wrap">
+    <swiper class="banner" indicator-dots indicator-color="rgba(255,255,255,.5)" indicator-active-color="#3B5BFF" autoplay interval="4000" duration="500" circular>
+      <swiper-item wx:for="{{banners}}" wx:key="image">
+        <image class="banner__img" src="{{item.image}}" mode="aspectFill" data-index="{{index}}" bindtap="onBannerTap" />
+      </swiper-item>
+    </swiper>
+  </view>
+
   <!-- 未登录 / 未完善资料引导 -->
   <view wx:if="{{!profile || showAuthTip}}" class="guide pressable" hover-class="pressing" bindtap="{{!profile ? 'goLogin' : 'goRealname'}}">
     <view class="guide__body">
@@ -35,19 +44,19 @@
   <view class="quick">
     <block wx:if="{{isTeacher}}">
       <view class="quick__item pressable" hover-class="pressing" bindtap="goPublishAnnounce">
-        <view class="quick__icon">＋</view>
+        <image class="quick__icon-image" src="/assets/icons/announce-3d.png" />
         <view class="quick__text">发布公告</view>
       </view>
       <view class="quick__item pressable" hover-class="pressing" bindtap="goPublishTask">
-        <view class="quick__icon">✓</view>
+        <image class="quick__icon-image" src="/assets/icons/task-3d.png" />
         <view class="quick__text">布置任务</view>
       </view>
       <view class="quick__item pressable" hover-class="pressing" bindtap="goManageContest">
-        <image class="quick__icon-image" src="/assets/icons/contest-active.png" />
+        <image class="quick__icon-image" src="/assets/icons/contest-3d.png" />
         <view class="quick__text">赛事维护</view>
       </view>
       <view class="quick__item pressable" hover-class="pressing" bindtap="goRealname">
-        <view class="quick__icon">✓</view>
+        <image class="quick__icon-image" src="/assets/icons/verify-3d.png" />
         <view class="quick__text">认证审核</view>
       </view>
     </block>
@@ -100,15 +109,36 @@
       data-id="{{item._id}}" bindtap="openAnno">
       <view class="cell__body">
         <view class="anno__top">
-          <text class="tag {{item.type === 'contest' ? 'tag-warning' : 'tag-primary'}}">
-            {{item.type === 'contest' ? '赛事' : '通知'}}
-          </text>
+          <view wx:if="{{item.type === 'contest'}}" class="anno-badge anno-badge--contest">
+            <text class="anno-badge__icon">🏆</text><text>赛事</text>
+          </view>
+          <view wx:else class="anno-badge anno-badge--notice">
+            <text class="anno-badge__icon">📢</text><text>通知</text>
+          </view>
           <text wx:if="{{item.top}}" class="tag tag-danger">置顶</text>
         </view>
         <view class="anno__title text-2lines">{{item.title}}</view>
         <view class="cell__desc">{{item.publisherName || '老师'}} · {{item.timeText}}</view>
       </view>
       <text class="cell__chevron">›</text>
+    </view>
+  </view>
+
+  <!-- 推荐赛事 -->
+  <view class="group__title group__title--row">
+    <text>推荐赛事</text>
+    <text class="group__more" bindtap="goContest">更多 ›</text>
+  </view>
+  <view class="reco-list">
+    <view wx:for="{{recommends}}" wx:key="image" class="reco-item pressable" hover-class="pressing"
+      data-index="{{index}}" bindtap="onRecommendTap">
+      <image class="reco-item__img" src="{{item.image}}" mode="aspectFill" />
+      <view class="reco-item__body">
+        <view class="reco-item__name">{{item.name}}</view>
+        <view class="reco-item__desc">{{item.desc}}</view>
+        <view class="reco-item__tag">{{item.tag}}</view>
+      </view>
+      <text class="reco-item__arrow">›</text>
     </view>
   </view>
 
