@@ -1,51 +1,39 @@
 // pages/learn/learn.js
-const { learn, qa, announce } = require('../../services/index');
-const { isTeacher, isVerified } = require('../../utils/auth');
-const { fromNow } = require('../../utils/util');
+const { learn, qa } = require('../../services/index');
+const { isVerified } = require('../../utils/auth');
 
-const DIRECTIONS = [
-  { key: 'frontend', name: '前端开发' },
-  { key: 'backend', name: '后端开发' },
-  { key: 'algorithm', name: '算法竞赛' },
-  { key: 'ai', name: '人工智能' },
-  { key: 'security', name: '网络安全' },
-  { key: 'embedded', name: '嵌入式/硬件' }
-];
-
-/** 提交状态文案 */
-const SUB_TEXT = {
-  todo: '待完成',
-  submitted: '已提交',
-  reviewed: '已批阅',
-  returned: '退回重做'
-};
+/**
+ * 课程学习：与题库 14 个知识点一一对应，视频链接稍后填入 url 字段即可。
+ * glyph 为海报上的简笔画符号，gradient 为海报配色。
+ */
+const COURSES = [
+  { key: 'simulation', title: '模拟枚举', glyph: '⋯', desc: '穷举与模拟的解题思路', tag: '算法基础', colors: ['#3B5BFF', '#7C5CFF'], url: '' },
+  { key: 'sort',       title: '排序',       glyph: '⇅', desc: '常见排序算法与复杂度', tag: '算法基础', colors: ['#2563EB', '#60A5FA'], url: '' },
+  { key: 'binary',     title: '二分',       glyph: '⋔', desc: '二分查找与二分答案', tag: '算法基础', colors: ['#0891B2', '#22D3EE'], url: '' },
+  { key: 'prefix',     title: '前缀和差分', glyph: '∑', desc: '区间求和与差分技巧', tag: '算法基础', colors: ['#7C3AED', '#C084FC'], url: '' },
+  { key: 'twopointer', title: '双指针',     glyph: '⇆', desc: '碰撞指针与滑动窗口', tag: '算法基础', colors: ['#DB2777', '#F472B6'], url: '' },
+  { key: 'greedy',     title: '贪心',       glyph: '◆', desc: '贪心策略与证明思路', tag: '核心算法', colors: ['#EA580C', '#FB923C'], url: '' },
+  { key: 'recursion',  title: '递归分治',   glyph: '↻', desc: '递归、分治与回溯', tag: '核心算法', colors: ['#059669', '#34D399'], url: '' },
+  { key: 'dp',         title: '动态规划',   glyph: '▦', desc: '状态定义与转移方程', tag: '核心算法', colors: ['#4F46E5', '#818CF8'], url: '' },
+  { key: 'graph',      title: '图论',       glyph: '⬡', desc: '最短路、并查集与搜索', tag: '核心算法', colors: ['#0284C7', '#38BDF8'], url: '' },
+  { key: 'tree',       title: '树',         glyph: '♣', desc: '二叉树、遍历与树上 DP', tag: '核心算法', colors: ['#15803D', '#4ADE80'], url: '' },
+  { key: 'ds',         title: '数据结构',   glyph: '▤', desc: '栈、队列、堆与哈希表', tag: '核心算法', colors: ['#B45309', '#FBBF24'], url: '' },
+  { key: 'string',     title: '字符串',     glyph: 'Aa', desc: '字符串匹配与处理技巧', tag: '进阶专题', colors: ['#9333EA', '#E879F9'], url: '' },
+  { key: 'search',     title: '搜索',       glyph: '⌕', desc: 'DFS、BFS 与剪枝', tag: '进阶专题', colors: ['#0D9488', '#2DD4BF'], url: '' },
+  { key: 'math',       title: '数学',       glyph: 'π', desc: '数论、组合与位运算', tag: '进阶专题', colors: ['#DC2626', '#F87171'], url: '' }
+].map((c) => Object.assign({}, c, {
+  gradient: `linear-gradient(135deg, ${c.colors[0]} 0%, ${c.colors[1]} 100%)`
+}));
 
 Page({
   data: {
-    loading: true,
     isVerified: false,
-    isTeacher: false,
-    tab: 'task',
-    directions: DIRECTIONS,
-    SUB_TEXT,
 
-    // 任务
-    tasks: [],
-    // 记录
-    logs: [],
-    // 班级公告（老师发布）
-    classNotices: [],
-
-    // 弹层：提交 / 批阅 / 查看提交
-    showSubmit: false,
-    showReview: false,
-
-    submitForm: { taskId: '', content: '', title: '' },
-    reviewForm: { id: '', kind: 'log', comment: '', status: 'reviewed' },
-
-    // 教师查看某任务的提交
-    activeTask: null,
-    submissions: [],
+    // 课程学习
+    courses: COURSES,
+    courseKeyword: '',
+    filteredCourses: COURSES,
+    courseCount: COURSES.length,
 
     // 算法训练入口
     algoStat: null,
@@ -56,9 +44,7 @@ Page({
   onShow() {
     const tabBar = this.getTabBar && this.getTabBar();
     if (tabBar) tabBar.setData({ active: 1 });
-    this.setData({ isVerified: isVerified(), isTeacher: isTeacher() });
-    this.loadData();
-    this.loadClassNotices();
+    this.setData({ isVerified: isVerified() });
     this.loadAlgoStat();
     this.loadQaStat();
   },
@@ -109,166 +95,48 @@ Page({
     wx.navigateTo({ url: '/pages/learn/qa' });
   },
 
+  /** 学习任务 / 班级公告 / 学习记录 → 独立页面 */
+  goBoard(e) {
+    const type = e.currentTarget.dataset.type;
+    wx.navigateTo({ url: '/pages/learn/board/board?type=' + type });
+  },
+
   onPullDownRefresh() {
-    this.loadData().then(() => wx.stopPullDownRefresh());
+    this.loadAlgoStat();
+    this.loadQaStat();
+    wx.stopPullDownRefresh();
   },
 
-  async loadData() {
-    if (!isVerified()) {
-      this.setData({ loading: false, tasks: [], logs: [] });
+  // ============ 课程学习 ============
+  /** 搜索课程：匹配标题 / 描述 / 标签 / 知识点 key */
+  onCourseSearch(e) {
+    const kw = (e.detail.value || '').trim().toLowerCase();
+    const list = kw
+      ? COURSES.filter((c) =>
+          [c.title, c.desc, c.tag, c.key].some((f) => (f || '').toLowerCase().indexOf(kw) >= 0)
+        )
+      : COURSES;
+    this.setData({ courseKeyword: kw, filteredCourses: list });
+  },
+
+  clearCourseSearch() {
+    this.setData({ courseKeyword: '', filteredCourses: COURSES });
+  },
+
+  goCourse(e) {
+    const item = this.data.courses.filter((c) => c.key === e.currentTarget.dataset.key)[0];
+    if (!item) return;
+    if (!item.url) {
+      wx.showToast({ title: '该课程视频即将上线', icon: 'none' });
       return;
     }
-    this.setData({ loading: true });
-    try {
-      const [tasks, logs] = await Promise.all([
-        learn.taskList({ page: 1, size: 50 }),
-        learn.logList({ page: 1, size: 30 })
-      ]);
-      this.setData({
-        tasks: tasks.list || [],
-        logs: logs.list || [],
-        loading: false
-      });
-    } catch (e) {
-      this.setData({ loading: false });
-    }
-  },
-
-  /** 班级公告：老师发布的公告（前端按 publisherRole 过滤） */
-  async loadClassNotices() {
-    if (!isVerified()) {
-      this.setData({ classNotices: [] });
-      return;
-    }
-    try {
-      const res = await announce.list({ page: 1, size: 50 });
-      const list = (res.list || [])
-        .filter((a) => a.publisherRole === 'teacher')
-        .map((a) => Object.assign({}, a, { timeText: fromNow(a.createdAt) }));
-      this.setData({ classNotices: list });
-    } catch (e) {
-      this.setData({ classNotices: [] });
-    }
-  },
-
-  openClassNotice(e) {
-    wx.navigateTo({ url: '/pkgWork/announce/detail?id=' + e.currentTarget.dataset.id });
-  },
-
-  switchTab(e) {
-    this.setData({ tab: e.currentTarget.dataset.tab });
+    // 视频链接填入后打开（内部页面路径用 navigateTo）
+    wx.navigateTo({ url: item.url });
   },
 
   goRealname() {
     wx.navigateTo({ url: '/pkgAuth/realname/realname' });
   },
-
-  // ============ 教师：布置任务（独立页面） ============
-  goPublishTask() {
-    wx.navigateTo({ url: '/pkgWork/task/publish' });
-  },
-
-  // ============ 教师：发布班级公告（独立页面） ============
-  goPublishAnnounce() {
-    wx.navigateTo({ url: '/pkgWork/announce/publish' });
-  },
-
-  // ============ 教师：查看提交并批阅 ============
-  async openSubmissions(e) {
-    const id = e.currentTarget.dataset.id;
-    try {
-      const res = await learn.taskDetail({ id });
-      this.setData({ activeTask: res, submissions: res.submissions || [] });
-    } catch (err) {
-      /* 已在 request 层提示 */
-    }
-  },
-
-  closeSubmissions() {
-    this.setData({ activeTask: null, submissions: [] });
-  },
-
-  openReview(e) {
-    const { id, kind } = e.currentTarget.dataset;
-    this.setData({
-      showReview: true,
-      reviewForm: { id, kind: kind || 'submission', comment: '', status: 'reviewed' }
-    });
-  },
-
-  closeReview() {
-    this.setData({ showReview: false });
-  },
-
-  onReviewInput(e) {
-    this.setData({ 'reviewForm.comment': e.detail.value });
-  },
-
-  onReviewStatus(e) {
-    this.setData({ 'reviewForm.status': e.currentTarget.dataset.value });
-  },
-
-  async submitReview() {
-    const f = this.data.reviewForm;
-    if (f.kind === 'log') {
-      await learn.commentLog({ id: f.id, comment: f.comment });
-    } else {
-      await learn.reviewSubmission({ id: f.id, comment: f.comment, status: f.status });
-    }
-    wx.showToast({ title: '已提交', icon: 'success' });
-    this.setData({ showReview: false });
-    this.loadData();
-    if (this.data.activeTask) {
-      const res = await learn.taskDetail({ id: this.data.activeTask._id });
-      this.setData({ submissions: res.submissions || [] });
-    }
-  },
-
-  async closeActiveTask() {
-    if (!this.data.activeTask) return;
-    await learn.closeTask({ id: this.data.activeTask._id });
-    wx.showToast({ title: '任务已关闭', icon: 'success' });
-    this.setData({ activeTask: null, submissions: [] });
-    this.loadData();
-  },
-
-  // ============ 学生：提交作业 ============
-  openSubmit(e) {
-    const { id, title } = e.currentTarget.dataset;
-    this.setData({
-      showSubmit: true,
-      submitForm: { taskId: id, title, content: '' }
-    });
-  },
-
-  closeSubmit() {
-    this.setData({ showSubmit: false });
-  },
-
-  onSubmitInput(e) {
-    this.setData({ 'submitForm.content': e.detail.value });
-  },
-
-  async submitMyWork() {
-    const f = this.data.submitForm;
-    if (!f.content.trim()) {
-      wx.showToast({ title: '请填写完成情况', icon: 'none' });
-      return;
-    }
-    await learn.submitTask({ taskId: f.taskId, content: f.content });
-    wx.showToast({ title: '已提交', icon: 'success' });
-    this.setData({ showSubmit: false });
-    this.loadData();
-  },
-
-  // ============ 学习记录（独立页面：pkgWork/log/edit） ============
-  goWriteLog() {
-    wx.navigateTo({ url: '/pkgWork/log/edit' });
-  },
-
-  /** 弹层占位：catchtap 阻止事件冒泡到遮罩 */
-  noop() {},
-
 
   /** 点击涟漪：把触点交给 tap-ripple 组件播放 */
   onTapFx(e) {

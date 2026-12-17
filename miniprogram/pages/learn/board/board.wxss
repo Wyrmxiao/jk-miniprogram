@@ -1,0 +1,79 @@
+/* pages/learn/board/board.wxss —— 学习任务 / 班级公告 / 学习记录详情页 */
+.page {
+  min-height: 100vh;
+  padding-bottom: calc(200rpx + env(safe-area-inset-bottom));
+  background: transparent;
+}
+
+.unverified {
+  margin: var(--space-xl) var(--space-lg);
+  padding: var(--space-xl);
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  text-align: center;
+}
+.unverified__title { font-size: var(--font-body); color: var(--text-primary); margin-bottom: var(--space-lg); }
+
+.actions { padding: var(--space-md) var(--space-lg) 0; }
+
+/* ===== 卡片列表 ===== */
+.list { padding: var(--space-sm) var(--space-lg) 0; }
+.card {
+  margin: 0 0 var(--space-md);
+  padding: var(--space-lg);
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+.card__head { display: flex; flex-direction: row; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+.card__title { flex: 1; font-size: var(--font-body); font-weight: 560; color: var(--text-primary); line-height: 1.5; }
+.card__title .tag { margin-right: 10rpx; }
+.card__date { margin-left: var(--space-sm); font-size: var(--font-micro); color: var(--text-tertiary); }
+.card__author { margin-top: 6rpx; font-size: var(--font-caption); color: var(--color-primary); }
+.card__desc {
+  margin-top: var(--space-sm);
+  font-size: var(--font-caption);
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+.card__meta {
+  display: flex;
+  gap: var(--space-md);
+  margin-top: var(--space-md);
+  font-size: var(--font-micro);
+  color: var(--text-tertiary);
+  flex-wrap: wrap;
+}
+.card__tags { display: flex; flex-direction: row; flex-wrap: wrap; margin-top: var(--space-sm); }
+.card__tags .tag { margin-right: var(--space-sm); }
+.card__btns { display: flex; margin-top: var(--space-md); flex-direction: row; justify-content: flex-end; flex-wrap: wrap; }
+
+/* 教师批注 */
+.comment {
+  margin-top: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--color-warning-light);
+  font-size: var(--font-caption);
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+.comment__by { color: var(--color-warning); margin-right: 6rpx; font-weight: 500; }
+
+.state { padding: var(--space-xl) 0; text-align: center; font-size: var(--font-caption); color: var(--text-secondary); }
+.state--empty { display: flex; flex-direction: column; align-items: center; }
+.state__emoji { font-size: 72rpx; margin-bottom: var(--space-sm); }
+
+/* ===== 弹层内：学生提交卡片 ===== */
+.pick-tip { padding: var(--space-md) 0; font-size: var(--font-caption); color: var(--text-tertiary); }
+.sub {
+  margin-top: var(--space-md);
+  padding: var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--bg-block);
+}
+.sub__head { display: flex; flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.sub__name { font-size: var(--font-body); font-weight: 500; color: var(--text-primary); }
+.sub__content { margin-top: var(--space-sm); font-size: var(--font-caption); color: var(--text-secondary); line-height: 1.6; }
+.counter { margin-top: var(--space-sm); text-align: right; font-size: var(--font-micro); color: var(--text-tertiary); }

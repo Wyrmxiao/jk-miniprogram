@@ -2,6 +2,7 @@
   "pages": [
     "pages/index/index",
     "pages/learn/learn",
+    "pages/learn/board/board",
     "pages/learn/qa",
     "pages/learn/qaDetail",
     "pages/learn/answer/answer",
