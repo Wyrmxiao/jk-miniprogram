@@ -7,7 +7,7 @@ const { isVerified } = require('../../utils/auth');
  * glyph 为海报上的简笔画符号，gradient 为海报配色。
  */
 const COURSES = [
-  { key: 'simulation', title: '模拟枚举', glyph: '⋯', desc: '穷举与模拟的解题思路', tag: '算法基础', colors: ['#3B5BFF', '#7C5CFF'], url: '' },
+  { key: 'simulation', title: '模拟枚举', glyph: '⋯', desc: '穷举与模拟的解题思路', tag: '算法基础', colors: ['#3B5BFF', '#7C5CFF'], url: 'https://b23.tv/XaWhLDf' },
   { key: 'sort',       title: '排序',       glyph: '⇅', desc: '常见排序算法与复杂度', tag: '算法基础', colors: ['#2563EB', '#60A5FA'], url: '' },
   { key: 'binary',     title: '二分',       glyph: '⋔', desc: '二分查找与二分答案', tag: '算法基础', colors: ['#0891B2', '#22D3EE'], url: '' },
   { key: 'prefix',     title: '前缀和差分', glyph: '∑', desc: '区间求和与差分技巧', tag: '算法基础', colors: ['#7C3AED', '#C084FC'], url: '' },
@@ -130,8 +130,24 @@ Page({
       wx.showToast({ title: '该课程视频即将上线', icon: 'none' });
       return;
     }
-    // 视频链接填入后打开（内部页面路径用 navigateTo）
-    wx.navigateTo({ url: item.url });
+    const url = item.url;
+    // 外部链接（B站等）：小程序不能内嵌播放，复制短链让用户在浏览器/B站打开
+    if (/^https?:\/\//i.test(url)) {
+      wx.setClipboardData({
+        data: url,
+        success: () => {
+          wx.showModal({
+            title: '观看课程视频',
+            content: '视频链接已复制，请在浏览器或哔哩哔哩 App 中粘贴观看。',
+            showCancel: false,
+            confirmText: '知道了'
+          });
+        }
+      });
+      return;
+    }
+    // 内部小程序页面路径
+    wx.navigateTo({ url });
   },
 
   goRealname() {
