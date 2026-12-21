@@ -145,3 +145,118 @@
   flex-shrink: 0;
 }
 .algo-entry__go--qa { background: var(--color-info); }
+
+/* ===== 入口区：两列大卡 ===== */
+.entry-row { display: flex; gap: var(--space-sm); margin: var(--space-md) var(--space-lg) 0; }
+.entry-row--two > .entry-card { flex: 1; min-width: 0; }
+.entry-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: var(--space-md);
+  min-height: 190rpx;
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+.entry-card__icon {
+  width: 72rpx; height: 72rpx;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 40rpx; font-weight: 500;
+  margin-bottom: var(--space-sm);
+}
+.entry-card__icon--algo { background: var(--color-primary-light); color: var(--color-primary); }
+.entry-card__icon--qa { background: var(--color-info-light); color: var(--color-info); }
+.entry-card__name { font-size: var(--font-body); font-weight: 560; color: var(--text-primary); }
+.entry-card__desc { margin-top: 4rpx; font-size: var(--font-micro); color: var(--text-tertiary); }
+
+/* 三列小卡 */
+.entry-row--three > .mini-entry { flex: 1; min-width: 0; }
+.mini-entry {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-md) var(--space-xs);
+  min-height: 180rpx;
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+.mini-entry__arrow { position: absolute; top: 8rpx; right: 14rpx; font-size: 32rpx; color: var(--text-tertiary); }
+.mini-entry__icon {
+  width: 72rpx; height: 72rpx;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 34rpx; font-weight: 500;
+  margin-bottom: var(--space-sm);
+}
+.mini-entry__icon--task { background: var(--color-success-light); color: var(--color-success); }
+.mini-entry__icon--notice { background: var(--color-warning-light); }
+.mini-entry__icon--log { background: var(--color-primary-light); color: var(--color-primary); }
+.mini-entry__name { font-size: var(--font-caption); color: var(--text-primary); font-weight: 500; }
+
+/* ===== 课程搜索 ===== */
+.course-search {
+  display: flex; align-items: center; gap: var(--space-sm);
+  margin: var(--space-lg) var(--space-lg) 0;
+  padding: 0 var(--space-md);
+  height: 88rpx;
+  background: var(--bg-card);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-soft);
+}
+.course-search__icon { font-size: 40rpx; color: var(--text-tertiary); flex-shrink: 0; line-height: 1; }
+.course-search__input { flex: 1; min-width: 0; font-size: var(--font-caption); color: var(--text-primary); }
+.course-search__ph { color: var(--text-tertiary); }
+.course-search__clear { font-size: 44rpx; color: var(--text-tertiary); line-height: 1; flex-shrink: 0; padding: 0 8rpx; }
+
+/* ===== 课程学习标题 ===== */
+.course-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin: var(--space-lg) var(--space-lg) var(--space-sm);
+}
+.course-head__title { font-size: var(--font-headline); font-weight: 600; color: var(--text-primary); }
+.course-head__count { font-size: var(--font-micro); color: var(--text-tertiary); }
+
+/* ===== 课程卡片（同首页推荐赛事） ===== */
+.course-list { margin: 0 var(--space-lg); }
+.course-item {
+  display: flex; align-items: center; gap: var(--space-md);
+  padding: var(--space-sm); margin-bottom: var(--space-sm);
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-card);
+}
+.course-item__poster {
+  width: 176rpx; height: 132rpx; flex-shrink: 0;
+  border-radius: var(--radius-md);
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+}
+.course-item__glyph {
+  font-size: 76rpx; font-weight: 600; color: rgba(255,255,255,0.92);
+  line-height: 1;
+  text-shadow: 0 4rpx 12rpx rgba(0,0,0,0.12);
+}
+.course-item__body { flex: 1; min-width: 0; }
+.course-item__name { font-size: var(--font-body); font-weight: 600; line-height: 1.4; color: var(--text-primary); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.course-item__desc { margin-top: 4rpx; font-size: var(--font-caption); color: var(--text-secondary); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.course-item__tag { display: inline-block; margin-top: 8rpx; padding: 2rpx 12rpx; border-radius: var(--radius-sm); background: var(--color-primary-light); color: var(--color-primary); font-size: var(--font-micro); }
+.course-item__arrow { flex-shrink: 0; font-size: 40rpx; color: var(--text-tertiary); }
+.course-empty { padding: var(--space-xl) 0; text-align: center; font-size: var(--font-caption); color: var(--text-tertiary); }
+
+/* ===== 内容板块标题 ===== */
+.section-head {
+  margin: var(--space-lg) var(--space-lg) var(--space-sm);
+  padding-left: var(--space-sm);
+  border-left: 8rpx solid var(--color-primary);
+  font-size: var(--font-headline);
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.2;
+}

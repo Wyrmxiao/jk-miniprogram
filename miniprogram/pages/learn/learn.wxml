@@ -16,205 +16,76 @@
   </view>
 
   <block wx:else>
-    <!-- 算法训练入口 -->
-    <view class="algo-entry pressable" hover-class="pressing" bindtap="goAlgo">
-      <view class="algo-entry__icon">∑</view>
-      <view class="algo-entry__body">
-        <view class="algo-entry__title">算法训练</view>
-        <view class="algo-entry__desc" wx:if="{{algoStat}}">{{algoStat.total > 0 ? '连续 ' + algoStat.streak + ' 天 · 累计 ' + algoStat.total + ' 题' + (algoStat.todayDone ? ' · 今日已完成' : '') : '开始练习'}}</view>
+    <!-- ===== 入口区：上排两个大卡（算法训练 / 学习问答） ===== -->
+    <view class="entry-row entry-row--two">
+      <view class="entry-card entry-card--algo pressable" hover-class="pressing" bindtap="goAlgo">
+        <view class="entry-card__icon entry-card__icon--algo">∑</view>
+        <view class="entry-card__name">算法训练</view>
+        <view class="entry-card__desc" wx:if="{{algoStat}}">{{algoStat.total > 0 ? '累计 ' + algoStat.total + ' 题' : '去刷题'}}</view>
+        <view class="entry-card__desc" wx:else>去刷题</view>
       </view>
-      <view class="cell__chevron">›</view>
+      <view class="entry-card entry-card--qa pressable" hover-class="pressing" bindtap="goQa">
+        <view class="entry-card__icon entry-card__icon--qa">?</view>
+        <view class="entry-card__name">学习问答</view>
+        <view class="entry-card__desc" wx:if="{{qaStat && qaStat.open > 0}}">{{qaStat.open}} 个待解答</view>
+        <view class="entry-card__desc" wx:else>提问 · 解答</view>
+      </view>
     </view>
 
-    <!-- 学习问答入口：学生提问 · 师生解答 -->
-    <view class="algo-entry pressable" hover-class="pressing" bindtap="goQa">
-      <view class="algo-entry__icon algo-entry__icon--qa">?</view>
-      <view class="algo-entry__body">
-        <view class="algo-entry__title">学习问答</view>
-        <view class="algo-entry__desc" wx:if="{{qaStat}}">{{qaStat.open > 0 ? '当前 ' + qaStat.open + ' 个问题待解决 · 你有 ' + qaStat.mine + ' 个提问' : '查看问题'}}</view>
+    <!-- 下排三个小卡（学习任务 / 班级公告 / 学习记录）：点击进独立页面 -->
+    <view class="entry-row entry-row--three">
+      <view class="mini-entry pressable" hover-class="pressing" data-type="task" bindtap="goBoard">
+        <view class="mini-entry__icon mini-entry__icon--task">✓</view>
+        <view class="mini-entry__name">学习任务</view>
+        <text class="mini-entry__arrow">›</text>
       </view>
-      <view class="cell__chevron">›</view>
+      <view class="mini-entry pressable" hover-class="pressing" data-type="notice" bindtap="goBoard">
+        <view class="mini-entry__icon mini-entry__icon--notice">🔔</view>
+        <view class="mini-entry__name">班级公告</view>
+        <text class="mini-entry__arrow">›</text>
+      </view>
+      <view class="mini-entry pressable" hover-class="pressing" data-type="log" bindtap="goBoard">
+        <view class="mini-entry__icon mini-entry__icon--log">▤</view>
+        <view class="mini-entry__name">学习记录</view>
+        <text class="mini-entry__arrow">›</text>
+      </view>
     </view>
 
-    <view class="seg">
-      <view class="seg__item {{tab === 'task' ? 'seg__item--on' : ''}} pressable" data-tab="task" bindtap="switchTab" hover-class="pressing">学习任务</view>
-      <view class="seg__item {{tab === 'notice' ? 'seg__item--on' : ''}} pressable" data-tab="notice" bindtap="switchTab" hover-class="pressing">班级公告</view>
-      <view class="seg__item {{tab === 'log' ? 'seg__item--on' : ''}} pressable" data-tab="log" bindtap="switchTab" hover-class="pressing">学习记录</view>
+    <!-- ===== 课程搜索 ===== -->
+    <view class="course-search">
+      <view class="course-search__icon">⌕</view>
+      <input
+        class="course-search__input"
+        type="text"
+        placeholder="搜索课程，如：动态规划、排序"
+        placeholder-class="course-search__ph"
+        value="{{courseKeyword}}"
+        bindinput="onCourseSearch"
+        confirm-type="search"
+      />
+      <view wx:if="{{courseKeyword}}" class="course-search__clear pressable" hover-class="pressing" bindtap="clearCourseSearch">×</view>
     </view>
 
-    <!-- ===== 学习任务 ===== -->
-    <block wx:if="{{tab === 'task'}}">
-      <view wx:if="{{isTeacher}}" class="actions">
-        <view class="btn btn-primary pressable" hover-class="pressing" bindtap="goPublishTask">+ 布置任务</view>
-      </view>
-
-      <view wx:if="{{loading}}" class="state">加载中…</view>
-      <view wx:elif="{{tasks.length === 0}}" class="state state--empty">
-        <view class="state__emoji">📝</view>
-        <view>{{isTeacher ? '还没有布置任务' : '暂无学习任务'}}</view>
-      </view>
-
-      <view wx:else class="list">
-        <view wx:for="{{tasks}}" wx:key="_id" class="card">
-          <view class="card__head">
-            <view class="card__title">{{item.title}}</view>
-            <view wx:if="{{!isTeacher}}" class="badge badge--{{item.myStatus}}">{{SUB_TEXT[item.myStatus]}}</view>
-          </view>
-          <view wx:if="{{item.content}}" class="card__desc">{{item.content}}</view>
-          <view class="card__meta">
-            <text wx:if="{{item.dueDate}}">截止 {{item.dueDate}}</text>
-            <text wx:if="{{isTeacher}}">提交 {{item.submitCount || 0}} · 批阅 {{item.reviewedCount || 0}}</text>
-            <text wx:else>布置人 {{item.createdByName}}</text>
-          </view>
-          <view wx:if="{{isTeacher}}" class="card__btns">
-            <view class="btn btn-plain pressable" hover-class="pressing" data-id="{{item._id}}" bindtap="openSubmissions">查看提交</view>
-          </view>
-          <view wx:else class="card__btns">
-            <view class="btn btn-primary pressable" hover-class="pressing" data-id="{{item._id}}" data-title="{{item.title}}" bindtap="openSubmit">
-              {{item.myStatus === 'todo' || item.myStatus === 'returned' ? '提交完成情况' : '重新提交'}}
-            </view>
-          </view>
-          <view wx:if="{{item.mySubmission && item.mySubmission.teacherComment}}" class="comment">
-            <text class="comment__by">{{item.mySubmission.reviewBy}}批注：</text>
-            <text>{{item.mySubmission.teacherComment}}</text>
-          </view>
+    <!-- ===== 课程学习：卡片样式同首页推荐赛事 ===== -->
+    <view class="course-head">
+      <view class="course-head__title">课程学习</view>
+      <view class="course-head__count">{{courseCount}} 门</view>
+    </view>
+    <view class="course-list">
+      <view wx:for="{{filteredCourses}}" wx:key="key" class="course-item pressable" hover-class="pressing" data-key="{{item.key}}" bindtap="goCourse">
+        <view class="course-item__poster" style="background:{{item.gradient}}">
+          <view class="course-item__glyph">{{item.glyph}}</view>
         </view>
-      </view>
-    </block>
-
-    <!-- ===== 班级公告 ===== -->
-    <block wx:if="{{tab === 'notice'}}">
-      <view wx:if="{{isTeacher}}" class="actions">
-        <view class="btn btn-primary pressable" hover-class="pressing" bindtap="goPublishAnnounce">+ 发布公告</view>
-      </view>
-      <view wx:if="{{classNotices.length === 0}}" class="state state--empty">
-        <view class="state__emoji">📢</view>
-        <view>暂无班级公告</view>
-      </view>
-      <view wx:else class="list">
-        <view wx:for="{{classNotices}}" wx:key="_id" class="card pressable"
-          hover-class="pressing" data-id="{{item._id}}" bindtap="openClassNotice">
-          <view class="card__head">
-            <view class="card__title">
-              <text class="tag {{item.type === 'contest' ? 'tag-warning' : 'tag-primary'}}">
-                {{item.type === 'contest' ? '赛事' : '通知'}}
-              </text>
-              {{item.title}}
-            </view>
-          </view>
-          <view class="card__desc text-2lines">{{item.content}}</view>
-          <view class="card__meta">
-            <text>{{item.publisherName || '老师'}} · {{item.timeText}}</text>
-          </view>
+        <view class="course-item__body">
+          <view class="course-item__name">{{item.title}}</view>
+          <view class="course-item__desc">{{item.desc}}</view>
+          <view class="course-item__tag">{{item.tag}}</view>
         </view>
+        <text class="course-item__arrow">›</text>
       </view>
-    </block>
-
-    <!-- ===== 学习记录 ===== -->
-    <block wx:if="{{tab === 'log'}}">
-      <view wx:if="{{!isTeacher}}" class="actions">
-        <view class="btn btn-primary pressable" hover-class="pressing" bindtap="goWriteLog">+ 写学习记录</view>
-      </view>
-
-      <view wx:if="{{loading}}" class="state">加载中…</view>
-      <view wx:elif="{{logs.length === 0}}" class="state state--empty">
-        <view class="state__emoji">📚</view>
-        <view>还没有学习记录</view>
-      </view>
-
-      <view wx:else class="list">
-        <view wx:for="{{logs}}" wx:key="_id" class="card">
-          <view class="card__head">
-            <view class="card__title">{{item.title}}</view>
-            <text wx:if="{{item.studyDate}}" class="card__date">{{item.studyDate}}</text>
-          </view>
-          <view wx:if="{{isTeacher && item.authorName}}" class="card__author">{{item.authorName}}</view>
-          <view class="card__desc">{{item.content}}</view>
-          <view wx:if="{{item.tags.length}}" class="card__tags">
-            <text wx:for="{{item.tags}}" wx:for-item="tag" wx:key="*this" class="tag">{{tag}}</text>
-          </view>
-          <view wx:if="{{item.teacherComment}}" class="comment">
-            <text class="comment__by">{{item.commentBy || '老师'}}批注：</text>
-            <text>{{item.teacherComment}}</text>
-          </view>
-          <view wx:if="{{isTeacher}}" class="card__btns">
-            <view class="btn btn-plain pressable" hover-class="pressing" data-id="{{item._id}}" data-kind="log" bindtap="openReview">
-              {{item.teacherComment ? '修改批注' : '批注'}}
-            </view>
-          </view>
-        </view>
-      </view>
-    </block>
+      <view wx:if="{{filteredCourses.length === 0}}" class="course-empty">没有找到相关课程，换个关键词试试</view>
+    </view>
   </block>
 
-  <!-- ===== 弹层：学生提交完成情况 ===== -->
-  <view wx:if="{{showSubmit}}" class="mask" bindtap="closeSubmit">
-    <view class="sheet" catchtap="noop">
-      <view class="sheet__grip"></view>
-      <view class="sheet__title">提交完成情况</view>
-      <view class="sheet__tip">{{submitForm.title}}</view>
-      <textarea
-        class="field field--area"
-        placeholder="写清楚完成了哪些内容、遇到的问题"
-        maxlength="1000"
-        value="{{submitForm.content}}"
-        bindinput="onSubmitInput"
-        auto-height
-        cursor-spacing="240"
-      />
-      <view class="counter">{{submitForm.content.length}}/1000</view>
-      <view class="btn btn-block btn-primary pressable" hover-class="pressing" bindtap="submitMyWork">提交</view>
-    </view>
-  </view>
-
-  <!-- ===== 弹层：批阅/批注 ===== -->
-  <view wx:if="{{showReview}}" class="mask" bindtap="closeReview">
-    <view class="sheet" catchtap="noop">
-            <view class="sheet__grip"></view>
-      <view class="sheet__title">{{reviewForm.kind === 'log' ? '批注学习记录' : '批阅学生提交'}}</view>
-      <textarea
-        class="field field--area"
-        placeholder="写下你的评价与建议"
-        value="{{reviewForm.comment}}"
-        bindinput="onReviewInput"
-        auto-height
-        cursor-spacing="240"
-      />
-      <view wx:if="{{reviewForm.kind !== 'log'}}" class="row">
-        <text class="row__label">结果</text>
-        <view class="opts">
-          <text class="opt {{reviewForm.status === 'reviewed' ? 'opt--on' : ''}}" data-value="reviewed" bindtap="onReviewStatus">通过</text>
-          <text class="opt {{reviewForm.status === 'returned' ? 'opt--on' : ''}}" data-value="returned" bindtap="onReviewStatus">退回重做</text>
-        </view>
-      </view>
-      <view class="btn btn-block btn-primary pressable" hover-class="pressing" bindtap="submitReview">提交</view>
-    </view>
-  </view>
-
-  <!-- ===== 弹层：教师查看某任务的提交 ===== -->
-  <view wx:if="{{activeTask}}" class="mask" bindtap="closeSubmissions">
-    <view class="sheet" catchtap="noop">
-            <view class="sheet__grip"></view>
-      <view class="sheet__title">{{activeTask.title}}</view>
-      <view class="sheet__tip">共 {{submissions.length}} 份提交</view>
-      <view wx:if="{{submissions.length === 0}}" class="pick-tip">暂无学生提交</view>
-      <view wx:for="{{submissions}}" wx:key="_id" class="sub">
-        <view class="sub__head">
-          <text class="sub__name">{{item.studentName || '未实名'}}</text>
-          <text class="badge badge--{{item.status}}">{{SUB_TEXT[item.status]}}</text>
-        </view>
-        <view class="sub__content">{{item.content}}</view>
-        <view wx:if="{{item.teacherComment}}" class="comment">
-          <text class="comment__by">{{item.reviewBy}}：</text><text>{{item.teacherComment}}</text>
-        </view>
-        <view class="card__btns">
-          <view class="btn btn-plain pressable" hover-class="pressing" data-id="{{item._id}}" data-kind="submission" bindtap="openReview">
-            {{item.teacherComment ? '修改批阅' : '批阅'}}
-          </view>
-        </view>
-      </view>
-      <view class="btn btn-block btn-plain pressable" hover-class="pressing" bindtap="closeActiveTask">关闭该任务</view>
-    </view>
-  </view>
   <tap-ripple id="tapFx" />
 </view>
